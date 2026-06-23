@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PatchMan - Agentless AD Patch Manager</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js for premium compliance diagrams -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- CSS Style -->
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="url(#logo-grad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 17L12 22L22 17" stroke="url(#logo-grad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 12L12 17L22 12" stroke="url(#logo-grad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <defs>
+                        <linearGradient id="logo-grad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#00f2fe"/>
+                            <stop offset="100%" stop-color="#4facfe"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <span class="logo-text">Patch<span>Man</span></span>
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="#dashboard" class="nav-item active" id="nav-dashboard">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#explorer" class="nav-item" id="nav-explorer">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                    <span>AD Explorer</span>
+                </a>
+                <a href="#catalog" class="nav-item" id="nav-catalog">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l-7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                    <span>Software Catalog</span>
+                </a>
+                <a href="#jobs" class="nav-item" id="nav-jobs">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                    <span>Execution Logs</span>
+                </a>
+                <a href="#settings" class="nav-item" id="nav-settings">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    <span>AD Settings</span>
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <span class="status-indicator online"></span>
+                <span class="footer-status-text">Server Active</span>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="content-header">
+                <h1 id="page-title">Dashboard</h1>
+                <div class="header-actions">
+                    <button class="btn btn-primary" id="btn-sync-ad-header">
+                        <svg class="btn-icon animate-spin-hover" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                        Sync AD Structure
+                    </button>
+                </div>
+            </header>
+
+            <div class="alert-banner" id="global-alert" style="display: none;">
+                <div class="alert-content">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                    <span id="global-alert-text">Warning message goes here.</span>
+                </div>
+                <button class="alert-close" onclick="document.getElementById('global-alert').style.display='none'">&times;</button>
+            </div>
+
+            <!-- Dashboard Section -->
+            <section id="section-dashboard" class="content-section">
+                <!-- Stats Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon-wrapper blue">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Total Computers</span>
+                            <span class="stat-value" id="stat-total">0</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon-wrapper green">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Compliant Endpoints</span>
+                            <span class="stat-value" id="stat-compliant">0</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon-wrapper red">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Outdated Computers</span>
+                            <span class="stat-value" id="stat-outdated">0</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon-wrapper gray">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Never Scanned</span>
+                            <span class="stat-value" id="stat-never-scanned">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Graphic Analytics -->
+                <div class="analytics-row">
+                    <div class="card chart-card">
+                        <div class="card-header">
+                            <h3 class="card-title">Network Compliance Rate</h3>
+                        </div>
+                        <div class="card-body chart-body">
+                            <canvas id="compliance-chart"></canvas>
+                        </div>
+                    </div>
+                    <div class="card common-patches-card">
+                        <div class="card-header">
+                            <h3 class="card-title">Top Outdated Applications</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="outdated-apps-list" id="outdated-apps-list">
+                                <div class="empty-state">No scans completed yet. Run an Active Directory scan.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Explorer Section (Active Directory Tree & Computer Details) -->
+            <section id="section-explorer" class="content-section" style="display: none;">
+                <div class="explorer-layout">
+                    <!-- Tree Panel -->
+                    <div class="card explorer-tree-card">
+                        <div class="card-header tree-header">
+                            <h3 class="card-title">OU Hierarchy</h3>
+                            <button class="btn-icon-only" id="btn-refresh-tree" title="Reload Directory tree">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                            </button>
+                        </div>
+                        <div class="card-body tree-body">
+                            <div id="ad-tree-root" class="tree-root">
+                                <div class="loading-spinner"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Content Details Panel -->
+                    <div class="explorer-detail-area">
+                        <!-- OU Computers View -->
+                        <div class="card computers-list-card" id="ou-details-view">
+                            <div class="card-header detail-header">
+                                <div>
+                                    <h3 class="card-title" id="selected-ou-name">Select an OU container</h3>
+                                    <p class="card-subtitle" id="selected-ou-dn">Domain Root</p>
+                                </div>
+                                <div class="detail-header-actions" id="ou-actions" style="display: none;">
+                                    <button class="btn btn-secondary" id="btn-scan-ou">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                                        Scan OU
+                                    </button>
+                                </div>
+                            </div>
+                        <div class="card-body table-responsive">
+                                <div class="table-toolbar" style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+                                    <div style="position:relative; flex:1;">
+                                        <svg style="position:absolute; left:10px; top:50%; transform:translateY(-50%); width:14px; height:14px; color:var(--text-muted); pointer-events:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                                        <input type="text" id="search-computers" placeholder="Filter computers by name or OS..." style="width:100%; padding:8px 10px 8px 32px; background:rgba(255,255,255,0.05); border:1px solid var(--border-color); border-radius:8px; color:var(--text-primary); font-size:13px; outline:none;">
+                                    </div>
+                                </div>
+                                <table class="table" id="table-computers">
+                                    <thead>
+                                        <tr>
+                                            <th>Computer Name</th>
+                                            <th>Operating System</th>
+                                            <th>Status</th>
+                                            <th>Auto-Update</th>
+                                            <th>Compliance</th>
+                                            <th>Last Scanned</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="table-computers-body">
+                                        <tr>
+                                            <td colspan="6" class="empty-table-state">Select an Organizational Unit to list domain computers.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Computer Software Inventory View (Slide down / details) -->
+                        <div class="card computer-details-card" id="computer-details-view" style="display: none;">
+                            <div class="card-header computer-detail-header">
+                                <div class="header-main">
+                                    <button class="btn-back" id="btn-close-computer-details">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                                    </button>
+                                    <div>
+                                        <h3 class="card-title" id="detail-computer-name">PC-01</h3>
+                                        <p class="card-subtitle" id="detail-computer-os">Windows 10 Enterprise</p>
+                                    </div>
+                                </div>
+                                <div class="detail-header-actions" style="display: flex; align-items: center; gap: 20px;">
+                                    <div class="toggle-container" style="display: flex; align-items: center; gap: 8px;">
+                                        <span class="toggle-label" style="font-size: 12px; font-weight: 600; color: var(--text-secondary);">Auto-Update</span>
+                                        <label class="switch">
+                                            <input type="checkbox" id="computer-auto-update-toggle">
+                                            <span class="slider round"></span>
+                                        </label>
+                                    </div>
+                                    <div class="install-new-container" style="display: flex; align-items: center; gap: 8px;">
+                                        <!-- Custom searchable catalog picker -->
+                                        <div id="catalog-picker" style="position:relative; min-width:200px;" data-selected-id="" data-selected-name="">
+                                            <div style="position:relative;">
+                                                <svg style="position:absolute;left:9px;top:50%;transform:translateY(-50%);width:13px;height:13px;color:var(--text-muted);pointer-events:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                                                <input type="text" id="catalog-picker-input" autocomplete="off"
+                                                    placeholder="Install App from Catalog..."
+                                                    style="width:100%; padding:8px 10px 8px 28px; background:var(--bg-card); border:1px solid var(--border-color); border-radius:8px; color:var(--text-primary); font-size:12px; outline:none; cursor:pointer; box-sizing:border-box;">
+                                            </div>
+                                            <div id="catalog-picker-dropdown"
+                                                style="display:none; position:absolute; top:calc(100% + 4px); left:0; right:0; background:var(--bg-card); border:1px solid var(--border-color); border-radius:8px; max-height:220px; overflow-y:auto; z-index:999; box-shadow:0 8px 24px rgba(0,0,0,0.4);">
+                                            </div>
+                                        </div>
+                                        <button class="btn btn-primary" id="btn-install-catalog-app" style="padding: 8px 14px; font-size: 12px; font-weight: 600;">
+                                            Install
+                                        </button>
+                                    </div>
+                                    <button class="btn btn-secondary" id="btn-scan-computer">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                                        Scan Software
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="card-body table-responsive">
+                                <div class="table-toolbar" style="display:flex; align-items:center; gap:10px; margin-bottom:12px; flex-wrap:wrap;">
+                                    <div style="position:relative; flex:1; min-width:180px;">
+                                        <svg style="position:absolute; left:10px; top:50%; transform:translateY(-50%); width:14px; height:14px; color:var(--text-muted); pointer-events:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                                        <input type="text" id="search-software" placeholder="Filter by application name or publisher..." style="width:100%; padding:8px 10px 8px 32px; background:rgba(255,255,255,0.05); border:1px solid var(--border-color); border-radius:8px; color:var(--text-primary); font-size:13px; outline:none;">
+                                    </div>
+                                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:12px; color:var(--text-secondary); white-space:nowrap; user-select:none;">
+                                        <input type="checkbox" id="hide-microsoft-sw" style="width:15px; height:15px; accent-color:var(--accent-blue); cursor:pointer;">
+                                        Hide Microsoft software
+                                    </label>
+                                </div>
+                                <table class="table" id="table-software">
+                                    <thead>
+                                        <tr>
+                                            <th>Application Name</th>
+                                            <th>Installed Version</th>
+                                            <th>Publisher</th>
+                                            <th>Management</th>
+                                            <th>Status</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="table-software-body">
+                                        <tr>
+                                            <td colspan="6" class="empty-table-state">No installed application list found. Trigger a scan first.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Software Catalog Section -->
+            <section id="section-catalog" class="content-section" style="display: none;">
+                <div class="catalog-header-row">
+                    <div class="tab-controls">
+                        <button class="tab-btn active" id="tab-btn-catalog">Managed Applications</button>
+                        <button class="tab-btn" id="tab-btn-upload">Upload Custom Installers</button>
+                        <button class="tab-btn" id="tab-btn-winget">Search WinGet Library</button>
+                    </div>
+                    <div class="catalog-actions" style="display: flex; align-items: center; gap: 12px;">
+                        <button class="btn btn-secondary" id="btn-check-updates">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                            Check for Updates
+                        </button>
+                        <button class="btn btn-primary" id="btn-add-catalog-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            Manage Software Definition
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Catalog Grid -->
+                <div class="tab-content" id="tab-content-catalog">
+                    <div class="card">
+                        <div class="card-body table-responsive">
+                            <div class="table-toolbar" style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+                                <div style="position:relative; flex:1;">
+                                    <svg style="position:absolute; left:10px; top:50%; transform:translateY(-50%); width:14px; height:14px; color:var(--text-muted); pointer-events:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                                    <input type="text" id="search-catalog" placeholder="Filter catalog by application name..." style="width:100%; padding:8px 10px 8px 32px; background:rgba(255,255,255,0.05); border:1px solid var(--border-color); border-radius:8px; color:var(--text-primary); font-size:13px; outline:none;">
+                                </div>
+                            </div>
+                            <table class="table" id="table-catalog">
+                                <thead>
+                                    <tr>
+                                        <th>Application Name</th>
+                                        <th>Registry Regex Pattern</th>
+                                        <th>Enforced Version</th>
+                                        <th>Installer Source</th>
+                                        <th>Silent Arguments</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-catalog-body">
+                                    <tr>
+                                        <td colspan="6" class="empty-table-state"><div class="loading-spinner"></div> Loading Catalog...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upload Installers Panel -->
+                <div class="tab-content" id="tab-content-upload" style="display: none;">
+                    <div class="card file-upload-card">
+                        <div class="card-body upload-body">
+                            <div class="drop-zone" id="drop-zone">
+                                <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                <p class="drop-text">Drag and drop your installer file here, or click to browse</p>
+                                <span class="drop-hint">Supports Standalone MSI or EXE installers. Max size: 200MB</span>
+                                <input type="file" id="file-input" style="display: none;">
+                            </div>
+                            
+                            <div class="upload-progress-container" id="upload-progress-container" style="display: none;">
+                                <div class="upload-progress-info">
+                                    <span class="file-name" id="upload-file-name">ChromeInstaller.msi</span>
+                                    <span class="percent" id="upload-percent">0%</span>
+                                </div>
+                                <div class="progress-bar-bg">
+                                    <div class="progress-bar-fill" id="upload-progress-fill" style="width: 0%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- WinGet Search Panel -->
+                <div class="tab-content" id="tab-content-winget" style="display: none;">
+                    <div class="card search-winget-card" style="margin-bottom: 20px;">
+                        <div class="card-body" style="display: flex; gap: 12px; align-items: center;">
+                            <input type="text" id="search-winget-query" class="form-control" placeholder="Search for software in WinGet library (e.g., Notepad++, Zoom, 7-Zip)..." style="flex: 1; margin-bottom: 0;">
+                            <button class="btn btn-primary" id="btn-search-winget" style="white-space: nowrap; height: 42px;">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon" style="width: 16px; height: 16px; display: inline-block; vertical-align: middle; margin-right: 6px;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                                Search Library
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-body table-responsive">
+                            <table class="table" id="table-winget-results">
+                                <thead>
+                                    <tr>
+                                        <th>Package ID</th>
+                                        <th>Application Name</th>
+                                        <th>Publisher</th>
+                                        <th>Latest Version</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-winget-results-body">
+                                    <tr>
+                                        <td colspan="5" class="empty-table-state">Enter a search query to browse WinGet community packages.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Execution Logs / Jobs Section -->
+            <section id="section-jobs" class="content-section" style="display: none;">
+                <div class="jobs-layout">
+                    <!-- Jobs List Card -->
+                    <div class="card jobs-list-card">
+                        <div class="card-header list-header">
+                            <h3 class="card-title">Recent Tasks</h3>
+                        </div>
+                        <div class="card-body table-responsive">
+                            <table class="table" id="table-jobs">
+                                <thead>
+                                    <tr>
+                                        <th>Job ID</th>
+                                        <th>Job Type</th>
+                                        <th>Target Endpoint</th>
+                                        <th>Status</th>
+                                        <th>Start Time</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-jobs-body">
+                                    <tr>
+                                        <td colspan="5" class="empty-table-state"><div class="loading-spinner"></div> Loading job list...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Job Console/Log Detail Card -->
+                    <div class="card job-console-card">
+                        <div class="card-header console-header">
+                            <div>
+                                <h3 class="card-title" id="console-job-title">Select a Task to view logs</h3>
+                                <p class="card-subtitle" id="console-job-subtitle">Interactive Output</p>
+                            </div>
+                            <span class="badge" id="console-job-status" style="display: none;">Running</span>
+                        </div>
+                        <div class="card-body console-body">
+                            <pre class="terminal-stdout" id="terminal-stdout">Console log displays here after selecting a running or completed task from the recent queue.</pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings Section -->
+            <section id="section-settings" class="content-section" style="display: none;">
+                <div class="settings-grid">
+                    <!-- Active Directory settings card -->
+                    <div class="card settings-card">
+                        <div class="card-header">
+                            <h3 class="card-title">Active Directory Directory Configuration</h3>
+                        </div>
+                        <div class="card-body">
+                            <form id="settings-form" class="form-grid">
+                                <div class="form-group">
+                                    <label for="ad_server">Domain Controller (LDAP Server)</label>
+                                    <input type="text" id="ad_server" name="ad_server" class="form-control" placeholder="dc.domain.local" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="ad_domain">AD Domain Name</label>
+                                    <input type="text" id="ad_domain" name="ad_domain" class="form-control" placeholder="domain.local" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="ad_base_dn">Search Base DN</label>
+                                    <input type="text" id="ad_base_dn" name="ad_base_dn" class="form-control" placeholder="DC=domain,DC=local" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="ad_user">Service Account (Domain User)</label>
+                                    <input type="text" id="ad_user" name="ad_user" class="form-control" placeholder="username or domain\username">
+                                </div>
+                                <div class="form-group">
+                                    <label for="ad_password">Service Account Password</label>
+                                    <input type="password" id="ad_password" name="ad_password" class="form-control" placeholder="Leave blank to keep existing password">
+                                </div>
+                                <div class="form-group">
+                                    <label for="max_concurrent_jobs">Max Concurrent Deployments</label>
+                                    <input type="number" id="max_concurrent_jobs" name="max_concurrent_jobs" class="form-control" min="1" max="10" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="installer_dir">Installer Storage Path (Server Repository)</label>
+                                    <input type="text" id="installer_dir" name="installer_dir" class="form-control" placeholder="Path to local installers folder">
+                                </div>
+                                <div class="form-actions">
+                                    <button type="submit" class="btn btn-primary" id="btn-save-settings">Save Configurations</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Proxy Configuration card -->
+                    <div class="card settings-card">
+                        <div class="card-header">
+                            <h3 class="card-title">Proxy Configuration</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group" style="margin-bottom: 16px;">
+                                <label style="display:flex; align-items:center; gap:10px; cursor:pointer; font-weight:600;">
+                                    <div class="toggle-switch" style="flex-shrink:0;">
+                                        <input type="checkbox" id="proxy_enabled" name="proxy_enabled">
+                                        <span class="toggle-slider"></span>
+                                    </div>
+                                    Enable Proxy Server
+                                </label>
+                                <p style="margin:6px 0 0 0; font-size:12px; color:var(--text-muted);">
+                                    When enabled, the proxy is used for <strong>installer URL downloads</strong> and <strong>WinGet manifest fetches</strong> only.
+                                    WMI, SMB, and Active Directory operations always connect directly.
+                                </p>
+                            </div>
+
+                            <div id="proxy-fields" style="display:none;">
+                                <div class="form-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:12px 16px;">
+                                    <div class="form-group" style="margin:0;">
+                                        <label for="proxy_host">Proxy Host / IP</label>
+                                        <input type="text" id="proxy_host" name="proxy_host" class="form-control" placeholder="192.168.1.100 or proxy.company.local">
+                                    </div>
+                                    <div class="form-group" style="margin:0;">
+                                        <label for="proxy_port">Port</label>
+                                        <input type="number" id="proxy_port" name="proxy_port" class="form-control" placeholder="8080" min="1" max="65535">
+                                    </div>
+                                    <div class="form-group" style="margin:0; grid-column:span 2;">
+                                        <label style="font-size:11px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.5px; margin-bottom:8px; display:block;">Authentication (Optional)</label>
+                                    </div>
+                                    <div class="form-group" style="margin:0;">
+                                        <label for="proxy_user">Proxy Username</label>
+                                        <input type="text" id="proxy_user" name="proxy_user" class="form-control" placeholder="domain\proxyuser or username">
+                                    </div>
+                                    <div class="form-group" style="margin:0;">
+                                        <label for="proxy_password">Proxy Password</label>
+                                        <input type="password" id="proxy_password" name="proxy_password" class="form-control" placeholder="Leave blank to keep existing">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-actions" style="margin-top:20px;">
+                                <button type="button" class="btn btn-primary" id="btn-save-proxy">Save Proxy Settings</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- GPO instructions card -->
+
+                    <div class="card info-card">
+                        <div class="card-header">
+                            <h3 class="card-title">Pre-requisites & GPO Configuration</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="gpo-instructions">
+                                <h4>Requirements on Domain Endpoints</h4>
+                                <p>To run scans and deployments, the targets must have Remote Registry, WMI, and File Sharing ports open to the Flask server.</p>
+                                
+                                <h5>1. Enable Remote Registry Service</h5>
+                                <p>Create a GPO targeting endpoints:</p>
+                                <ul>
+                                    <li>Navigate to: <code>Computer Configuration -> Policies -> Windows Settings -> Security Settings -> System Services</code></li>
+                                    <li>Select <strong>Remote Registry</strong>, set Startup Type to <strong>Automatic</strong>.</li>
+                                </ul>
+
+                                <h5>2. Open Firewall Ports</h5>
+                                <p>Configure Windows Defender Firewall GPO policies to allow inbound connections for:</p>
+                                <ul>
+                                    <li><strong>File and Printer Sharing (SMB)</strong>: Port 445 (TCP).</li>
+                                    <li><strong>Windows Management Instrumentation (WMI / DCOM)</strong>: Port 135 (TCP) + dynamic RPC ports.</li>
+                                    <li><strong>Remote Registry Service</strong>: Port 445 (TCP) / RPC ports.</li>
+                                </ul>
+
+                                <h5>3. Credentials Context</h5>
+                                <p>Ensure the service account specified has administrative permissions (local administrator) on target endpoints.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Managed Software Dialog Modal (Add/Edit) -->
+    <div class="modal" id="modal-catalog" style="display: none;">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title" id="modal-catalog-title">Add Managed Software Definition</h3>
+                    <button class="modal-close" id="btn-close-modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form id="catalog-form">
+                        <input type="hidden" id="catalog-item-id">
+                        <div class="form-group">
+                            <label for="catalog_name">Software Name</label>
+                            <input type="text" id="catalog_name" class="form-control" placeholder="Google Chrome (x64)" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="catalog_reg_pattern">Registry DisplayName Pattern (Regex)</label>
+                            <input type="text" id="catalog_reg_pattern" class="form-control" placeholder="^Google Chrome$" required>
+                            <span class="field-hint">Regular expression to match the application name in registry.</span>
+                        </div>
+                        <div class="form-group">
+                            <label for="catalog_winget_id">WinGet Package ID (Optional)</label>
+                            <input type="text" id="catalog_winget_id" class="form-control" placeholder="7zip.7zip">
+                            <span class="field-hint">Used to check for updates dynamically via WinGet CLI.</span>
+                        </div>
+                        <div class="form-group">
+                            <label for="catalog_latest_version">Target Version</label>
+                            <input type="text" id="catalog_latest_version" class="form-control" placeholder="125.0.6422.142" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="catalog_install_type">Installer Location Type</label>
+                            <select id="catalog_install_type" class="form-control" required>
+                                <option value="URL">Download from URL (Direct CDN Link)</option>
+                                <option value="Local">Local Storage (Uploaded to Server)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="catalog_installer_path" id="label-installer-path">Installer URL / File Name</label>
+                            <input type="text" id="catalog_installer_path" class="form-control" placeholder="https://dl.google.com/chrome/install/googlechromestandaloneenterprise64.msi" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="catalog_silent_args">Silent Install CLI Arguments</label>
+                            <input type="text" id="catalog_silent_args" class="form-control" placeholder="/qn /norestart" required>
+                            <span class="field-hint">e.g. <code>/qn /norestart</code> for MSI, <code>/S</code> for typical installers.</span>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary" id="btn-save-catalog">Save Definition</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Frontend App Logic -->
+    <script src="/static/app.js"></script>
+</body>
+</html>
